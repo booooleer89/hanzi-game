@@ -34,7 +34,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .tile-yellow { background: radial-gradient(ellipse at 50% 48%, #ffed9f 0, #ffe27a 72%, #f4d96b 100%); }
 .tile-coral { background: radial-gradient(ellipse at 50% 45%, #fa8d8f 0, #ef777c 72%, #e96f76 100%); }
 .tile-blue { background: radial-gradient(ellipse at 50% 46%, #8eafe8 0, #7f9fe0 70%, #7796d4 100%); }
-.tile-word { position: relative; z-index: 1; display: block; max-width: 100%; font-family: "Noto Serif SC", "Songti SC", "STSong", "Noto Sans SC", serif; font-size: clamp(72px, 20vw, 184px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; text-align: center; text-shadow: 0 1px 0 rgba(255,255,255,.05); }
+.tile-word { position: relative; z-index: 1; display: block; max-width: 100%; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: clamp(72px, 20vw, 184px); font-weight: 600; line-height: 1.08; letter-spacing: -.025em; text-align: center; text-shadow: 0 1px 0 rgba(255,255,255,.05); }
 .tile-feedback { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; opacity: 0; pointer-events: none; }
 .tile.is-correct .tile-feedback { opacity: 1; }
 .tile.is-correct .tile-feedback::before { content: ""; position: absolute; width: min(82%, 410px); aspect-ratio: 1; border: clamp(6px, .9vw, 10px) solid #fffdf6; border-radius: 50%; animation: ring-in .38s cubic-bezier(.18,.82,.25,1.1) both; }
