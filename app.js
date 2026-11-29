@@ -20,7 +20,6 @@
 
   const scoreNode = $("#score");
   const errorNode = $("#loadError");
-  const promptLabel = $("#promptLabel");
   const pinyinPrompt = $("#pinyinPrompt");
   const listenButton = $("#listenButton");
   const translationButton = $("#translationButton");
@@ -97,16 +96,16 @@
 
     state.choices = shuffle(uniqueDistractors.concat(state.current));
     renderRound();
+    if (state.mode === "listen") state.timer = window.setTimeout(speakCurrentWord, 220);
   }
 
   function renderRound() {
     const isListening = state.mode === "listen";
-    promptLabel.textContent = isListening ? "Какой иероглиф ты услышишь?" : "Найди иероглиф";
     pinyinPrompt.hidden = isListening;
     listenButton.hidden = !isListening;
     pinyinPrompt.textContent = state.current.pinyin || "";
     listenButton.disabled = !supportsSpeech();
-    listenButton.title = supportsSpeech() ? "Прослушать китайское произношение" : "В этом браузере недоступно озвучивание";
+    listenButton.title = supportsSpeech() ? "Повторить китайское произношение" : "В этом браузере недоступно озвучивание";
     tiles.forEach((tile, index) => {
       const choice = state.choices[index];
       tile.querySelector(".tile-word").textContent = wordText(choice);
@@ -149,6 +148,8 @@
     tiles.forEach((button) => { button.disabled = true; });
     if (selectedId === correctId) {
       state.score += 1;
+      pinyinPrompt.hidden = true;
+      listenButton.hidden = true;
       feedback.textContent = "Класс!";
       feedback.classList.add("is-celebrating");
       scoreNode.textContent = String(state.score);
@@ -163,19 +164,32 @@
   }
 
   function setMode(mode) {
+    if (supportsSpeech()) window.speechSynthesis.cancel();
     state.mode = mode;
     $("#pinyinMode").classList.toggle("is-active", mode === "pinyin");
     $("#listenMode").classList.toggle("is-active", mode === "listen");
     $("#pinyinMode").setAttribute("aria-pressed", String(mode === "pinyin"));
     $("#listenMode").setAttribute("aria-pressed", String(mode === "listen"));
     hideTranslation();
-    if (state.current) renderRound();
+    setMenuOpen(false);
+    if (state.current) {
+      renderRound();
+      if (mode === "listen") speakCurrentWord();
+    }
+  }
+
+  function setMenuOpen(open) {
+    const menu = $("#menuPanel");
+    menu.hidden = !open;
+    $("#menuButton").setAttribute("aria-expanded", String(open));
+    $("#menuButton").setAttribute("aria-label", open ? "Закрыть меню HSK" : "Открыть меню HSK");
   }
 
   function setLevel(level) {
     state.level = level;
     state.queue = [];
     state.current = null;
+    setMenuOpen(false);
     errorNode.hidden = true;
     clearTimeout(state.timer);
     nextWord();
@@ -270,14 +284,14 @@
   tiles.forEach((tile) => { tile.addEventListener("click", () => answer(tile)); });
   $("#pinyinMode").addEventListener("click", () => setMode("pinyin"));
   $("#listenMode").addEventListener("click", () => setMode("listen"));
+  $("#menuButton").addEventListener("click", () => setMenuOpen($("#menuPanel").hidden));
+  $("#menuClose").addEventListener("click", () => setMenuOpen(false));
   $("#levelSelect").addEventListener("change", (event) => setLevel(event.target.value));
   listenButton.addEventListener("click", speakCurrentWord);
   translationButton.addEventListener("click", revealTranslation);
-  $("#helpButton").addEventListener("click", () => { $("#helpPopover").hidden = !$("#helpPopover").hidden; });
-  $("#helpClose").addEventListener("click", () => { $("#helpPopover").hidden = true; });
   document.addEventListener("keydown", (event) => {
     if (/^[1-4]$/.test(event.key) && !state.locked) tiles[Number(event.key) - 1].click();
-    if (event.key === "Escape") $("#helpPopover").hidden = true;
+    if (event.key === "Escape") setMenuOpen(false);
   });
 
   initialize();
