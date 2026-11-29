@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Игра для изучения китайских слов HSK: угадывай иероглифы по пиньиню или на слух.">
+  <title>Hanzi Play — китайский в игре</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Hanzi Play — главная">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">hanzi<span>play</span></span>
+      </a>
+      <div class="topbar-right">
+        <div class="score-box" aria-label="Счёт">
+          <span class="score-caption">СЧЁТ</span>
+          <span class="score-value" id="score">0</span>
+        </div>
+        <button class="icon-button help-button" id="helpButton" type="button" aria-label="Как играть" title="Как играть">?</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="intro-row" aria-labelledby="pageTitle">
+        <div>
+          <p class="kicker">МИНИ-ИГРА ДЛЯ КИТАЙСКОГО</p>
+          <h1 id="pageTitle">Угадай иероглиф</h1>
+          <p class="intro-copy">Слушай, читай, запоминай. По одному слову за раз.</p>
+        </div>
+        <label class="level-control">
+          <span class="sr-only">Выбрать уровень HSK</span>
+          <select id="levelSelect" aria-label="Уровень HSK">
+            <option value="1">HSK 1 · 300 слов</option>
+            <option value="2">HSK 2 · 200 новых слов</option>
+            <option value="3">HSK 3 · 500 новых слов</option>
+            <option value="4">HSK 4 · 1 000 новых слов</option>
+            <option value="5">HSK 5 · 1 600 новых слов</option>
+            <option value="6">HSK 6 · 1 800 новых слов</option>
+            <option value="7-9">HSK 7–9 · 5 600 новых слов</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </label>
+      </section>
+
+      <section class="game-card" aria-label="Игра">
+        <div class="game-toolbar">
+          <div class="mode-switch" role="group" aria-label="Режим игры">
+            <button class="mode-button is-active" id="pinyinMode" type="button" aria-pressed="true">
+              <span class="mode-icon mode-letter" aria-hidden="true">ā</span><span>Пиньинь</span>
+            </button>
+            <button class="mode-button" id="listenMode" type="button" aria-pressed="false">
+              <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+              <span>Аудирование</span>
+            </button>
+          </div>
+          <div class="round-label"><span class="live-dot"></span><span>Без повторов</span></div>
+        </div>
+
+        <div class="prompt-area" id="promptArea">
+          <p class="prompt-label" id="promptLabel">Найди иероглиф</p>
+          <div class="pinyin-prompt" id="pinyinPrompt" aria-live="polite">—</div>
+          <button class="listen-button" id="listenButton" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+            <span>Слушать слово</span>
+          </button>
+          <div class="translation-wrap">
+            <button class="ru-button" id="translationButton" type="button" aria-expanded="false" aria-controls="translation">RU</button>
+            <span class="translation-text" id="translation" hidden></span>
+          </div>
+        </div>
+
+        <div class="board" id="board" role="group" aria-label="Выбери китайское слово">
+          <button class="tile tile-coral" data-tile="0" type="button"><span class="tile-word" lang="zh-Hans">—</span><span class="tile-feedback" aria-hidden="true"></span><span class="sr-only">Вариант 1</span></button>
+          <button class="tile tile-mint" data-tile="1" type="button"><span class="tile-word" lang="zh-Hans">—</span><span class="tile-feedback" aria-hidden="true"></span><span class="sr-only">Вариант 2</span></button>
+          <button class="tile tile-sky" data-tile="2" type="button"><span class="tile-word" lang="zh-Hans">—</span><span class="tile-feedback" aria-hidden="true"></span><span class="sr-only">Вариант 3</span></button>
+          <button class="tile tile-lilac" data-tile="3" type="button"><span class="tile-word" lang="zh-Hans">—</span><span class="tile-feedback" aria-hidden="true"></span><span class="sr-only">Вариант 4</span></button>
+        </div>
+        <div class="feedback-line" id="feedback" aria-live="polite" aria-atomic="true"></div>
+      </section>
+
+      <p class="keyboard-tip"><span class="keycap">1</span>–<span class="keycap">4</span> на клавиатуре — быстрый ответ</p>
+      <div class="load-error" id="loadError" role="alert" hidden></div>
+      <div class="help-popover" id="helpPopover" hidden>
+        <button class="help-close" id="helpClose" type="button" aria-label="Закрыть">×</button>
+        <strong>Как играть</strong>
+        <p>Выбери иероглиф по пиньиню или включи аудирование и угадай слово на слух. Каждое слово встретится один раз за цикл, потом порядок перемешается заново.</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>练习一点点 · Учись понемногу каждый день</span>
+      <a href="README.md#словарь-и-лицензия">О словаре</a>
+    </footer>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
